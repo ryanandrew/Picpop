@@ -45,13 +45,13 @@ Local photos persist in the ignored `.wrangler/` directory. To start with a fres
 
 `npm test` runs the Worker and playlist tests. `npm run build` performs a Wrangler deployment dry run.
 
-The `picpop` Worker and `picpop-photos` bucket run in the owner's Cloudflare account. The existing website forwards only `www.radicalachievement.com/booth/` and its descendants to the Worker's HTTPS address. The apex redirects to www. The same checks apply on the Worker URL and the main domain. Keep the R2 bucket private.
+The `picpop` Worker and private `picpop-photos` bucket run in the owner's Cloudflare account. On both `radicalachievement.com` and `www.radicalachievement.com`, Cloudflare routes `/booth` and `/booth/*` directly to Picpop. The routes in `wrangler.jsonc` cover the upload page, slideshow, assets and API. The main website handles all other paths. Both hostnames must remain proxied by Cloudflare.
 
-For routine releases, run `npm ci`, `npx wrangler login`, `npx wrangler whoami`, `npm test`, `npm run build` and `npm run deploy`. Verify the target account before deploying. Wrangler preserves the existing Worker secret. If the Worker hostname changes, update the forwarder in the Radical Achievement site's Worker too.
+For routine releases, run `npm ci`, `npx wrangler login`, `npx wrangler whoami`, `npm test`, `npm run build` and `npm run deploy`. Verify the target account before deploying. Wrangler preserves the existing Worker secret and applies the four path routes. The main website needs no forwarding code. After a hosting change, check both domains. The pages at `/booth/` and `/booth/display` should load, and an anonymous request to `/booth/api/photos` should return HTTP 403.
 
 ### First deployment in a new account
 
-Create the bucket once with `npx wrangler r2 bucket create picpop-photos`. To set up the display, generate a fresh 32-byte key and pass it as a Worker secret. Run the following in a private checkout. The generated links and keys must stay out of Git, logs and public assets.
+For a different domain, update the routes in `wrangler.jsonc` and the HTTPS host check in `src/worker.js`. Create the bucket once with `npx wrangler r2 bucket create picpop-photos`. To set up the display, generate a fresh 32-byte key and pass it as a Worker secret. Run the following in a private checkout. The generated links and keys must stay out of Git, logs and public assets.
 
 ```sh
 node --input-type=module <<'JS'

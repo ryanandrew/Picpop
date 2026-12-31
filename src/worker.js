@@ -68,8 +68,11 @@ export default {
     const url = new URL(request.url);
     const { pathname } = url;
     try {
-      if (url.protocol !== "https:" && url.hostname.endsWith(".workers.dev")) {
+      const productionHost = url.hostname === "www.radicalachievement.com" ||
+        url.hostname === "radicalachievement.com" || url.hostname.endsWith(".workers.dev");
+      if (url.protocol === "http:" && productionHost) {
         url.protocol = "https:";
+        if (pathname === "/booth") url.pathname = "/booth/";
         return Response.redirect(url, 308);
       }
       if (pathname === "/" || pathname === "/booth") {

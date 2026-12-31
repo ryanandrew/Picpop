@@ -6,6 +6,13 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "preview_urls": false,
+  "routes": [
+    { "pattern": "www.radicalachievement.com/booth", "zone_name": "radicalachievement.com" },
+    { "pattern": "www.radicalachievement.com/booth/*", "zone_name": "radicalachievement.com" },
+    { "pattern": "radicalachievement.com/booth", "zone_name": "radicalachievement.com" },
+    { "pattern": "radicalachievement.com/booth/*", "zone_name": "radicalachievement.com" }
+  ],
+  "dev": { "host": "localhost" },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

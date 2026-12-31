@@ -4,6 +4,24 @@ import worker from "../src/worker.js";
 
 const url = "https://example.org/booth/api/photos";
 
+test("both booth hosts upgrade to HTTPS and serve the upload and display pages", async () => {
+  const env = { ASSETS: { fetch: request => new Response(new URL(request.url).pathname) } };
+  for (const host of ["radicalachievement.com", "www.radicalachievement.com"]) {
+    for (const path of ["/booth", "/booth/", "/booth/display", "/booth/api/guest"]) {
+      const redirect = await worker.fetch(new Request(`http://${host}${path}?a=1`), env);
+      assert.equal(redirect.status, 308);
+      assert.equal(redirect.headers.get("Location"),
+        `https://${host}${path === "/booth" ? "/booth/" : path}?a=1`);
+    }
+    const root = await worker.fetch(new Request(`https://${host}/booth`), env);
+    assert.equal(root.headers.get("Location"), "/booth/");
+    for (const path of ["/booth/", "/booth/display", "/booth/upload.js"]) {
+      const asset = await worker.fetch(new Request(`https://${host}${path}`), env);
+      assert.equal(await asset.text(), path);
+    }
+  }
+});
+
 async function post(fields, bucket = {}) {
   const form = new FormData();
   for (const [key, value] of Object.entries(fields)) form.set(key, value);
