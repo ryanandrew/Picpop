@@ -159,3 +159,8 @@ input { width: 22px; height: 22px; accent-color: var(--sun); cursor: pointer; }
   .welcome svg { display: none; }
   .print { width: min(70vw, 39vh); padding: 4px 4px 20px; font-size: clamp(19px, 4vw, 3vh); }
 }
+#locked { min-height: 100svh; display: grid; place-content: center; justify-items: center; }
+#settings { max-height: calc(100svh - 100px); overflow-y: auto; }
+#rotate { width: 100%; margin-top: 12px; }
+#rotate-note { font-size: .9rem; margin-top: 10px; line-height: 1.4; }
+#join { width: clamp(115px, min(16vw, 25vh), 390px); }

@@ -2,9 +2,19 @@
 
 A pop-up photo booth for one shared, live slideshow. Guests scan a QR code, pick a photo and optionally add a name and caption. The screen starts automatically when the first photo arrives.
 
+## Run an event
+
+1. Open the **private display link** on the laptop or TV. Keep the complete link in a password manager. The browser removes the secret from the address bar as the page opens.
+2. Guests scan the on-screen QR or use its full invitation link. The [booth page](https://www.radicalachievement.com/booth/) by itself prompts for a scan. No account or password entry is required. An invitation allows uploads only.
+3. Use **Slideshow settings** to change the speed, shuffle, hide the QR on photos or **Replace QR code**. Replacement invalidates all prior guest links and sessions. Refresh other screens and replace printed copies. You can copy the new link from **Add a photo** on the display.
+
+The current QR can be photographed or forwarded. Anyone who has it can submit a photo and caption directly to the screen. Replace it after the event. Sessions expire after 12 hours, while both original links remain valid until their respective keys are replaced.
+
+There is one album with no moderation or automatic deletion. To remove a picture, delete its object under `photos/` in the private R2 bucket. For a new event, replace the QR and archive or remove previous pictures separately. Replacing the QR keeps the album.
+
 ## Try it on a laptop
 
-Use Node.js 22.19 or newer. Wrangler runs the Worker and emulates Cloudflare R2 locally without a Cloudflare login.
+Use Node.js 22.19 or newer. Wrangler runs the Worker and emulates Cloudflare R2 locally without a Cloudflare login. The development command enables an open demo with `LOCAL_DEMO=true` for trusted local testing. Never deploy this variable.
 
 ```sh
 npm ci
@@ -35,6 +45,30 @@ Local photos persist in the ignored `.wrangler/` directory. To start with a fres
 
 `npm test` runs the Worker and playlist tests. `npm run build` performs a Wrangler deployment dry run.
 
-For a hosted test, use a dedicated R2 bucket named `picpop-photos` or update the binding in `wrangler.jsonc`. Keep the bucket private. The Worker serves the photos. A route such as `www.radicalachievement.com/booth/*` can sit alongside an existing site on a proxied Cloudflare hostname. This repository does not configure DNS or a production route.
+The `picpop` Worker and `picpop-photos` bucket run in the owner's Cloudflare account. The existing website forwards only `www.radicalachievement.com/booth/` and its descendants to the Worker's HTTPS address. The apex redirects to www. The same checks apply on the Worker URL and the main domain. Keep the R2 bucket private.
 
-**For trusted testing only.** Anyone who reaches the booth can upload and read all photos and captions. There is one album, uploads go live without approval, and photos remain until removed from storage. Protect both pages and the API before inviting guests over the internet. Add upload abuse controls, server-side image decoding, moderation and a retention policy before running a public event.
+For routine releases, run `npm ci`, `npx wrangler login`, `npx wrangler whoami`, `npm test`, `npm run build` and `npm run deploy`. Verify the target account before deploying. Wrangler preserves the existing Worker secret. If the Worker hostname changes, update the forwarder in the Radical Achievement site's Worker too.
+
+### First deployment in a new account
+
+Create the bucket once with `npx wrangler r2 bucket create picpop-photos`. To set up the display, generate a fresh 32-byte key and pass it as a Worker secret. Run the following in a private checkout. The generated links and keys must stay out of Git, logs and public assets.
+
+```sh
+node --input-type=module <<'JS'
+import { randomBytes } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
+mkdirSync(".wrangler", { recursive: true });
+const DISPLAY_KEY = randomBytes(32).toString("base64url");
+writeFileSync(".wrangler/display-secret.json", JSON.stringify({ DISPLAY_KEY }), { flag: "wx", mode: 0o600 });
+JS
+npm run deploy -- --secrets-file .wrangler/display-secret.json
+```
+
+Append a `#` and the value of `DISPLAY_KEY` to the HTTPS display address ending in `/booth/display`. Save the full link privately. Remove the temporary secrets file once the link is stored. Repeating this procedure with a fresh key revokes old display links and sessions. Replace the guest QR separately if the display key was exposed.
+
+### Access controls
+
+- The display and guest URLs have independent random 256-bit keys. The display initializes the guest key in `access/current-invite` in R2. Only the display can read or replace it.
+- A browser exchanges its fragment once through an HTTPS authorization header. The Worker issues a signed, role-specific, HTTP-only cookie limited to `/booth/api/`. Each upload checks the current invite. Each read checks display access. Production APIs close if the display key is missing.
+- The Worker rate-limits sessions and uploads separately to 120 attempts per minute per connecting IP per Cloudflare location. Guests on a shared network or behind a forwarder can share a limit. The 256-bit keys provide the primary protection against guessing.
+- Upload checks cover size, media type and basic JPEG markers. The Worker does not decode the image or moderate content. Use the QR with guests you trust.

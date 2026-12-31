@@ -1,10 +1,8 @@
+import { isDisplay, isGuest, isLocalDemo, json, rotateInvite, session } from "./access.js";
+
 const collection = "/booth/api/photos";
 const prefix = "photos/";
 const maxBytes = 4 * 1024 * 1024;
-
-function json(data, status = 200) {
-  return Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
-}
 
 async function listPhotos(bucket) {
   const photos = [];
@@ -21,9 +19,6 @@ async function listPhotos(bucket) {
 }
 
 async function upload(request, bucket) {
-  if (request.headers.get("Sec-Fetch-Site") === "cross-site") {
-    return json({ error: "Please upload from the booth page." }, 403);
-  }
   const length = Number(request.headers.get("Content-Length"));
   if (!length) return json({ error: "Missing upload size." }, 411);
   if (length > maxBytes + 8192) return json({ error: "This photo is too large." }, 413);
@@ -62,7 +57,7 @@ async function getPhoto(bucket, id) {
   return new Response(photo.body, {
     headers: {
       "Content-Type": "image/jpeg",
-      "Cache-Control": "private, max-age=3600, immutable",
+      "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff"
     }
   });
@@ -70,12 +65,44 @@ async function getPhoto(bucket, id) {
 
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    const { pathname } = url;
     try {
-      if (pathname === "/") return new Response(null, { status: 302, headers: { Location: "/booth/" } });
+      if (url.protocol !== "https:" && url.hostname.endsWith(".workers.dev")) {
+        url.protocol = "https:";
+        return Response.redirect(url, 308);
+      }
+      if (pathname === "/" || pathname === "/booth") {
+        return new Response(null, { status: 302, headers: { Location: "/booth/" } });
+      }
+      if (!pathname.startsWith("/booth/api/")) return env.ASSETS.fetch(request);
+
+      const post = request.method === "POST";
+      if (post) {
+        const origin = request.headers.get("Origin");
+        if ((origin && origin !== url.origin) || request.headers.get("Sec-Fetch-Site") === "cross-site") {
+          return json({ error: "Use the original booth page." }, 403);
+        }
+        const ip = request.headers.get("CF-Connecting-IP");
+        if (ip && env.LIMITER) {
+          const key = (pathname === collection ? "upload:" : "session:") + ip;
+          const { success } = await env.LIMITER.limit({ key });
+          if (!success) return json({ error: "Too many requests. Try again in a minute." }, 429);
+        }
+      }
+      if (!env.DISPLAY_KEY && !isLocalDemo(env)) return json({ error: "Booth is closed." }, 503);
+      if (post && pathname === "/booth/api/guest") return await session(request, env, "guest");
+      if (post && pathname === "/booth/api/display") return await session(request, env, "display");
+      if (post && pathname === "/booth/api/rotate") return await rotateInvite(request, env);
+      if (request.method === "GET" && !isDisplay(request, env)) {
+        return json({ error: "Display access required." }, 403);
+      }
       if (pathname === collection) {
         if (request.method === "GET") return await listPhotos(env.PHOTOS);
-        if (request.method === "POST") return await upload(request, env.PHOTOS);
+        if (post) {
+          if (!await isGuest(request, env)) return json({ error: "Scan the current QR code to upload." }, 403);
+          return await upload(request, env.PHOTOS);
+        }
         return new Response(null, { status: 405, headers: { Allow: "GET, POST" } });
       }
       if (pathname.startsWith(collection + "/") && request.method === "GET") {

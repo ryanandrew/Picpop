@@ -6,7 +6,7 @@
   "engines": { "node": ">=22.19" },
   "scripts": {
     "assets": "node scripts/assets.js",
-    "dev": "npm run assets && wrangler dev --local",
+    "dev": "npm run assets && wrangler dev --local --var LOCAL_DEMO:true",
     "build": "npm run assets && wrangler deploy --dry-run --outdir=dist",
     "test": "node --test",
     "deploy": "npm run assets && wrangler deploy"

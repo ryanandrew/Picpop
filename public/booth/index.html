@@ -14,7 +14,7 @@
 <body>
   <header class="top">
     <a class="brand" href="./"><img src="camera.svg" alt="">Picpop</a>
-    <a class="pill" href="display">
+    <a class="pill" href="display" hidden>
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
         <rect x="2" y="3" width="20" height="14" rx="2.4"/><path d="M8 21h8m-4-4v4"/>
         <path d="m10.5 7.5 4 2.5-4 2.5Z" fill="currentColor" stroke-width="1.3"/>
@@ -53,7 +53,12 @@
     </div>
 
     <section class="panel" aria-label="Photo submission">
-      <form id="upload">
+      <div id="gate" class="gate" role="status">
+        <img src="camera.svg" alt="">
+        <h2>Joining the booth…</h2>
+        <p></p>
+      </div>
+      <form id="upload" hidden>
         <input id="file" type="file" accept="image/*" hidden>
         <div class="drop" id="drop">
           <button class="choose" type="button" id="choose">
@@ -94,7 +99,7 @@
         <h2 tabindex="-1">You’re in!</h2>
         <p>Your photo is in the slideshow.</p>
         <button class="primary" id="again" type="button">Add another photo</button>
-        <a href="display">View slideshow</a>
+        <a href="display" hidden>View slideshow</a>
       </div>
     </section>
   </main>
