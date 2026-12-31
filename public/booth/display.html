@@ -11,7 +11,7 @@
   <title>Live slideshow · Picpop</title>
 </head>
 <body>
-  <header>
+  <header hidden>
     <a href="./" class="brand" aria-label="Picpop upload page"><img src="camera.svg" alt="">Picpop</a>
     <div class="controls">
       <a href="./" class="tool" aria-label="Add a photo" title="Add a photo">
@@ -53,10 +53,17 @@
       </label>
       <label>Shuffle photos <input type="checkbox" id="shuffle" checked></label>
       <label>Show QR on photos <input type="checkbox" id="show-qr" checked></label>
+      <button class="pill" type="button" id="rotate" hidden>Replace QR code</button>
+      <p id="rotate-note" role="status" hidden></p>
     </section>
   </header>
   <main>
-    <section id="waiting">
+    <section id="locked" class="gate" role="status">
+      <img src="camera.svg" alt="">
+      <h1>Opening Picpop…</h1>
+      <p></p>
+    </section>
+    <section id="waiting" hidden>
       <div class="welcome">
         <h1>Scan to add<br>a photo<span>.</span></h1>
         <p>Be the first on the big screen!</p>

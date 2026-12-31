@@ -88,3 +88,7 @@ button, a { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
   *, *::after, *::before { animation: none !important; transition: none !important; }
 }
+.gate { text-align: center; padding: 48px 5%; }
+.gate img { width: 64px; }
+.gate h1, .gate h2 { font: 800 clamp(1.8rem, 3.5vw, 2.6rem)/1.1 var(--display); letter-spacing: -.045em; margin: 16px 0; }
+.gate p { max-width: 33ch; margin: 0 auto; line-height: 1.55; color: var(--muted); }

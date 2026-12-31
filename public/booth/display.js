@@ -1,3 +1,4 @@
+import { openSession } from "./access.js";
 import { renderSVG } from "./vendor/qr.js";
 import { Playlist } from "./playlist.js";
 
@@ -16,9 +17,14 @@ let timer, hideTimer, current;
 let loading = false;
 let paused = false;
 
-const qr = renderSVG(new URL("./", location.href).href, { border: 4, ecc: "M" });
-for (const img of document.querySelectorAll(".qr")) {
-  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(qr);
+function showInvite(invite) {
+  const url = new URL("./", location.href);
+  if (invite) url.hash = invite;
+  const qr = renderSVG(url.href, { border: 4, ecc: "M" });
+  for (const img of document.querySelectorAll(".qr")) {
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(qr);
+  }
+  for (const link of document.querySelectorAll("a")) link.href = url.href;
 }
 
 function schedule() {
@@ -97,6 +103,10 @@ async function advance() {
 async function poll() {
   try {
     const response = await fetch("api/photos", { cache: "no-store" });
+    if (response.status === 403) {
+      location.reload();
+      return;
+    }
     if (!response.ok) throw new Error();
     playlist.sync(await response.json());
     status.hidden = true;
@@ -177,4 +187,36 @@ document.addEventListener("fullscreenchange", () => {
   showControls();
 });
 
-poll();
+const rotate = $("#rotate");
+rotate.onclick = async () => {
+  if (!confirm("Replace the QR code? Old links and existing guest sessions will stop working.")) return;
+  rotate.disabled = true;
+  const note = $("#rotate-note");
+  try {
+    const response = await fetch("api/rotate", { method: "POST" });
+    if (!response.ok) throw new Error();
+    showInvite((await response.json()).invite);
+    note.textContent = "New QR code active. Refresh any other displays.";
+  } catch {
+    note.textContent = "Couldn’t confirm the change. Reload this display.";
+  } finally {
+    note.hidden = false;
+    rotate.disabled = false;
+  }
+};
+
+openSession("display").then(session => {
+  if (!session) {
+    $("#locked h1").textContent = "Private display";
+    $("#locked p").textContent = "Open the organizer’s private display link on this screen.";
+    return;
+  }
+  showInvite(session.invite);
+  rotate.hidden = !!session.demo;
+  $("#locked").hidden = true;
+  $("header").hidden = $("#waiting").hidden = false;
+  poll();
+}).catch(() => {
+  $("#locked h1").textContent = "Can’t reach the booth";
+  $("#locked p").textContent = "Check your connection and reopen the private display link.";
+});

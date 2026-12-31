@@ -1,3 +1,5 @@
+import { openSession } from "./access.js";
+
 const $ = (selector) => document.querySelector(selector);
 const form = $("#upload");
 const input = $("#file");
@@ -140,3 +142,20 @@ $("#again").onclick = () => {
   count();
   choose.focus({ preventScroll: true });
 };
+
+const gate = $("#gate");
+openSession("guest").then(session => {
+  if (!session) {
+    $("#gate h2").textContent = "Scan to join";
+    $("#gate p").textContent = "Scan the current QR code on the slideshow to share a photo. No account needed.";
+    return;
+  }
+  gate.hidden = true;
+  form.hidden = false;
+  if (session.demo) {
+    for (const link of document.querySelectorAll('a[href="display"]')) link.hidden = false;
+  }
+}).catch(() => {
+  $("#gate h2").textContent = "Can’t reach the booth";
+  $("#gate p").textContent = "Check your connection and scan the QR code again.";
+});
