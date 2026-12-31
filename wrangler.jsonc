@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "picpop",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-10-01",
+  "assets": {
+    "directory": "./public",
+    "run_worker_first": ["/booth/api/*"]
+  },
+  "r2_buckets": [
+    { "binding": "PHOTOS", "bucket_name": "picpop-photos" }
+  ]
+}

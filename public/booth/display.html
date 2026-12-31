@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191915">
+  <link rel="icon" href="camera.svg">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="display.css">
+  <script type="module" src="display.js"></script>
+  <title>Live slideshow · Picpop</title>
+</head>
+<body>
+  <header>
+    <a href="./" class="brand" aria-label="Picpop upload page"><img src="camera.svg" alt="">Picpop</a>
+    <div class="controls">
+      <a href="./" class="tool" aria-label="Add a photo" title="Add a photo">
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+        <span>Add a photo</span>
+      </a>
+      <button class="tool" id="pause" aria-label="Pause slideshow" title="Pause slideshow" hidden>
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+          <path id="pause-icon" d="M8 5v14m8-14v14" stroke-width="3.4"/>
+          <path id="play-icon" d="M6 4v16l13-8Z" fill="currentColor" hidden/>
+        </svg>
+      </button>
+      <button class="tool" id="next" aria-label="Next photo" title="Next photo" hidden>
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M5 5v14l10-7Z" fill="currentColor"/><path d="M19 5v14"/></svg>
+      </button>
+      <button class="tool" id="toggle" aria-expanded="false" aria-controls="settings" aria-label="Slideshow settings" title="Slideshow settings">
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+          <path d="M4 7h3m6 0h7M4 17h8m6 0h2"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
+        </svg>
+      </button>
+      <button class="tool" id="fullscreen" aria-label="Enter fullscreen" title="Enter fullscreen" hidden>
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+          <path id="expand" d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>
+          <path id="shrink" d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6" hidden/>
+        </svg>
+      </button>
+    </div>
+    <section id="settings" aria-label="Slideshow settings" hidden>
+      <h2>Slideshow settings</h2>
+      <label>Time per photo
+        <select id="duration">
+          <option value="3">3 seconds</option>
+          <option value="5">5 seconds</option>
+          <option value="8" selected>8 seconds</option>
+          <option value="10">10 seconds</option>
+          <option value="15">15 seconds</option>
+          <option value="30">30 seconds</option>
+        </select>
+      </label>
+      <label>Shuffle photos <input type="checkbox" id="shuffle" checked></label>
+      <label>Show QR on photos <input type="checkbox" id="show-qr" checked></label>
+    </section>
+  </header>
+  <main>
+    <section id="waiting">
+      <div class="welcome">
+        <h1>Scan to add<br>a photo<span>.</span></h1>
+        <p>Be the first on the big screen!</p>
+        <svg viewBox="0 0 148 67" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 10Q45 78 136 23M101 16Q121 15 140 22Q131 38 121 50"/>
+        </svg>
+      </div>
+      <a class="print" href="./">
+        <img class="qr" alt="QR code for the upload page">
+        <strong>Join the slideshow</strong>
+      </a>
+    </section>
+    <section id="stage" aria-label="Photo slideshow" hidden>
+      <div id="frame"></div>
+      <div id="lower">
+        <div id="credit" aria-live="polite">
+          <p id="message" dir="auto"></p>
+          <p id="byline" dir="auto"></p>
+        </div>
+        <a href="./" id="join">
+          <img class="qr" alt="QR code for the upload page">
+          Add a photo
+        </a>
+      </div>
+    </section>
+    <p role="status" id="status" hidden></p>
+  </main>
+</body>
+</html>
